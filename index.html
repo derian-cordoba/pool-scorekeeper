@@ -325,7 +325,6 @@
       <div class="avatar">🎱</div>
     </div>
   </div>
-  <div class="hint">Toca el lado del jugador para sumar · ⚙ para ajustes</div>
   <button class="gear" id="gear" aria-label="Abrir controles">⚙</button>
   <section class="panel" id="panel">
     <button class="btn gray close" id="close">Cerrar ✕</button>
@@ -376,7 +375,13 @@
       $('minusA').onclick = () => add('a', -1); $('minusB').onclick = () => add('b', -1);
       $('switch').onclick = () => { snapshot(); state.turn = state.turn === 'A' ? 'B' : 'A'; save() };
       $('undo').onclick = () => { if (history.length) { state = history.pop(); save() } };
-      $('reset').onclick = () => { if (confirm('¿Reiniciar los puntos del partido?')) { snapshot(); state.a = 0; state.b = 0; state.turn = 'A'; save() } };
+      $('reset').onclick = () => {
+        snapshot();
+        state.a = 0;
+        state.b = 0;
+        state.turn = 'A';
+        save();
+      };
       $('inputA').onchange = e => { state.nameA = e.target.value.trim() || 'JUGADOR A'; save() };
       $('inputB').onchange = e => { state.nameB = e.target.value.trim() || 'JUGADOR B'; save() };
       $('targetInput').onchange = e => { state.target = Math.max(1, Math.min(999, Number(e.target.value) || 7)); save() };
