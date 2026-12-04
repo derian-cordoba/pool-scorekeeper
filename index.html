@@ -311,7 +311,7 @@
       </div>
       <div class="score" id="scoreA">0</div>
     </div>
-    <div class="middle">
+    <div id="middle-section" class="middle">
       <div class="vs">VS</div>
       <div class="target" id="targetText">A 7 MESAS</div>
       <div class="progress" id="progress">0 — 0</div>
@@ -383,6 +383,14 @@
       $('turnInput').onchange = e => { state.turn = e.target.value; save() };
       $('gear').onclick = () => $('panel').classList.add('open');
       $('close').onclick = () => $('panel').classList.remove('open');
+
+      $('middle-section').addEventListener('click', () => {
+        const newTurn = state.turn === 'A' ? 'B' : 'A';
+        snapshot();
+        state.turn = newTurn;
+        save();
+      })
+
       render();
     })();
   </script>
