@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>Pool Scoreboard</title>
+  <style>
+    :root {
+      --blue: #168acb;
+      --gold: #f2c316;
+      --black: #111111;
+      --glass: rgba(12, 12, 12, .94);
+      --line: rgba(255, 255, 255, .24)
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      color: #fff;
+      font-family: Arial, Helvetica, sans-serif
+    }
+
+    body {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 3.2vh 2vw
+    }
+
+    .board {
+      width: min(96vw, 1500px);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: stretch;
+      gap: 1.1vw;
+      filter: drop-shadow(0 8px 20px #0009)
+    }
+
+    .player {
+      min-width: 0;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 1.1vw;
+      padding: 1.4vh 1.5vw;
+      border: 2px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(110deg, rgba(17, 17, 17, .98), rgba(35, 35, 35, .94));
+    }
+
+    .player.b {
+      background: linear-gradient(110deg, rgba(17, 17, 17, .94), rgba(30, 30, 30, .98));
+      grid-template-columns: auto 1fr auto
+    }
+
+    .player.a {
+      border-color: var(--gold);
+      box-shadow: inset 5px 0 0 var(--gold)
+    }
+
+    .player.b {
+      border-color: var(--blue);
+      box-shadow: inset -5px 0 0 var(--blue)
+    }
+
+    .avatar {
+      width: clamp(38px, 5vw, 76px);
+      height: clamp(38px, 5vw, 76px);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: clamp(20px, 3vw, 42px);
+      background: #ffffff18;
+      border: 2px solid #ffffff55
+    }
+
+    .info {
+      min-width: 0
+    }
+
+    .name {
+      font-size: clamp(14px, 2.05vw, 30px);
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .tag {
+      font-size: clamp(9px, 1vw, 15px);
+      opacity: .72;
+      margin-top: .35em;
+      letter-spacing: .12em;
+      text-transform: uppercase
+    }
+
+    .score {
+      font-size: clamp(34px, 6vw, 88px);
+      font-weight: 900;
+      line-height: 1;
+      min-width: 1.05em;
+      text-align: center;
+      font-variant-numeric: tabular-nums
+    }
+
+    .a .score {
+      color: var(--gold)
+    }
+
+    .b .score {
+      color: #65c5f4
+    }
+
+    .middle {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: .35em;
+      padding: 0 1.3vw;
+      min-width: clamp(68px, 10vw, 145px);
+      border-radius: 16px;
+      background: var(--glass);
+      border: 2px solid var(--gold);
+      text-align: center
+    }
+
+    .vs {
+      font-weight: 900;
+      font-size: clamp(12px, 1.8vw, 25px);
+      letter-spacing: .15em
+    }
+
+    .target {
+      font-size: clamp(9px, 1vw, 14px);
+      opacity: .7
+    }
+
+    .progress {
+      font-size: clamp(10px, 1.3vw, 18px);
+      font-weight: 800;
+      color: var(--gold)
+    }
+
+    .turn {
+      font-size: clamp(8px, .9vw, 13px);
+      font-weight: 700;
+      letter-spacing: .1em;
+      color: #a9e7c1
+    }
+
+    .gear {
+      position: fixed;
+      right: 12px;
+      bottom: 12px;
+      width: 38px;
+      height: 38px;
+      border: 1px solid #ffffff40;
+      border-radius: 50%;
+      background: #080d18d9;
+      color: #fff;
+      font-size: 19px;
+      z-index: 5
+    }
+
+    .hint {
+      position: fixed;
+      left: 12px;
+      bottom: 14px;
+      font-size: 11px;
+      color: #ffffffa8;
+      text-shadow: 0 1px 4px #000;
+      pointer-events: none
+    }
+
+    .panel {
+      display: none;
+      position: fixed;
+      z-index: 10;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(92vw, 650px);
+      max-height: 90vh;
+      overflow: auto;
+      padding: 20px;
+      border-radius: 18px;
+      background: #101827f5;
+      border: 1px solid #ffffff35;
+      box-shadow: 0 18px 60px #000b
+    }
+
+    .panel.open {
+      display: block
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 20px
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .field label {
+      font-size: 12px;
+      color: #b9c5d8
+    }
+
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #ffffff30;
+      border-radius: 9px;
+      background: #080e19;
+      color: white;
+      font-size: 16px
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 15px
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 9px;
+      padding: 11px 14px;
+      background: #168acb;
+      color: white;
+      font-weight: 700;
+      font-size: 14px
+    }
+
+    .btn.red {
+      background: #a88408
+    }
+
+    .btn.gray {
+      background: #344155
+    }
+
+    .btn.green {
+      background: #168acb
+    }
+
+    .small {
+      font-size: 11px;
+      line-height: 1.45;
+      color: #aebbd0;
+      margin-top: 12px
+    }
+
+    .close {
+      float: right
+    }
+
+    @media(max-width:600px) {
+      body {
+        padding-top: 2vh
+      }
+
+      .player {
+        gap: 1vw;
+        padding: 1vh 1vw;
+        border-radius: 10px
+      }
+
+      .middle {
+        padding: 0 1vw;
+        min-width: 58px
+      }
+
+      .avatar {
+        font-size: 18px
+      }
+
+      .hint {
+        display: none
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="board" aria-label="Marcador de billar">
+    <div class="player a" id="leftCard" title="Toca para sumar un punto al jugador A">
+      <div class="avatar">🎱</div>
+      <div class="info">
+        <div class="name" id="nameA">JUGADOR A</div>
+      </div>
+      <div class="score" id="scoreA">0</div>
+    </div>
+    <div class="middle">
+      <div class="vs">VS</div>
+      <div class="target" id="targetText">A 7 MESAS</div>
+      <div class="progress" id="progress">0 — 0</div>
+      <div class="turn" id="turnText">TURNO: A</div>
+    </div>
+    <div class="player b" id="rightCard" title="Toca para sumar un punto al jugador B">
+      <div class="score" id="scoreB">0</div>
+      <div class="info" style="text-align:right">
+        <div class="name" id="nameB">JUGADOR B</div>
+      </div>
+      <div class="avatar">🎱</div>
+    </div>
+  </div>
+  <div class="hint">Toca el lado del jugador para sumar · ⚙ para ajustes</div>
+  <button class="gear" id="gear" aria-label="Abrir controles">⚙</button>
+  <section class="panel" id="panel">
+    <button class="btn gray close" id="close">Cerrar ✕</button>
+    <h2>Control del marcador</h2>
+    <div class="grid">
+      <div class="field"><label>Nombre jugador A</label><input id="inputA" maxlength="22" value="JUGADOR A"></div>
+      <div class="field"><label>Nombre jugador B</label><input id="inputB" maxlength="22" value="JUGADOR B"></div>
+      <div class="field"><label>Mesas para ganar (meta)</label><input id="targetInput" type="number" min="1" max="999"
+          value="7"></div>
+      <div class="field"><label>Jugador que tiene el turno</label><select id="turnInput"
+          style="padding:11px;border-radius:9px;background:#080e19;color:white;border:1px solid #ffffff30;font-size:16px">
+          <option value="A">Jugador A</option>
+          <option value="B">Jugador B</option>
+        </select></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="plusA">+1 Jugador A</button><button class="btn red" id="plusB">+1 Jugador B</button>
+      <button class="btn gray" id="minusA">−1 A</button><button class="btn gray" id="minusB">−1 B</button>
+      <button class="btn green" id="switch">Cambiar turno</button><button class="btn gray" id="undo">Deshacer</button>
+      <button class="btn red" id="reset">Reiniciar partido</button>
+    </div>
+    <div class="small">Los cambios se guardan automáticamente en este navegador. Para evitar toques accidentales, puedes
+      cerrar este panel y tocar directamente el lado del jugador para sumar. Esta versión no sincroniza todavía con otro
+      teléfono distinto.</div>
+  </section>
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+      const KEY = 'pool-scoreboard-v1';
+      let state = { a: 0, b: 0, nameA: 'JUGADOR A', nameB: 'JUGADOR B', target: 7, turn: 'A' };
+      let history = [];
+      try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) state = { ...state, ...saved } } catch (e) { }
+      const save = () => { localStorage.setItem(KEY, JSON.stringify(state)); render() };
+      const render = () => {
+        $('scoreA').textContent = state.a; $('scoreB').textContent = state.b;
+        $('nameA').textContent = state.nameA; $('nameB').textContent = state.nameB;
+        $('inputA').value = state.nameA; $('inputB').value = state.nameB;
+        $('targetInput').value = state.target; $('turnInput').value = state.turn;
+        $('targetText').textContent = 'A ' + state.target + ' MESAS';
+        $('progress').textContent = state.a + ' — ' + state.b;
+        $('turnText').textContent = 'TURNO: ' + state.turn;
+      };
+      const snapshot = () => history.push({ ...state });
+      const add = (who, delta) => { snapshot(); state[who] = Math.max(0, state[who] + delta); save() };
+      $('leftCard').addEventListener('click', () => add('a', 1));
+      $('rightCard').addEventListener('click', () => add('b', 1));
+      $('plusA').onclick = () => add('a', 1); $('plusB').onclick = () => add('b', 1);
+      $('minusA').onclick = () => add('a', -1); $('minusB').onclick = () => add('b', -1);
+      $('switch').onclick = () => { snapshot(); state.turn = state.turn === 'A' ? 'B' : 'A'; save() };
+      $('undo').onclick = () => { if (history.length) { state = history.pop(); save() } };
+      $('reset').onclick = () => { if (confirm('¿Reiniciar los puntos del partido?')) { snapshot(); state.a = 0; state.b = 0; state.turn = 'A'; save() } };
+      $('inputA').onchange = e => { state.nameA = e.target.value.trim() || 'JUGADOR A'; save() };
+      $('inputB').onchange = e => { state.nameB = e.target.value.trim() || 'JUGADOR B'; save() };
+      $('targetInput').onchange = e => { state.target = Math.max(1, Math.min(999, Number(e.target.value) || 7)); save() };
+      $('turnInput').onchange = e => { state.turn = e.target.value; save() };
+      $('gear').onclick = () => $('panel').classList.add('open');
+      $('close').onclick = () => $('panel').classList.remove('open');
+      render();
+    })();
+  </script>
+</body>
+
+</html>
